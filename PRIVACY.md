@@ -4,8 +4,8 @@
 
 ## English
 
-**Operator:** DeltaGab  
-**Privacy contact:** [ADD A CONTACT EMAIL OR REACHABLE ROOT PROFILE BEFORE PUBLISHING]
+**Operator:** Deltagab  
+**Privacy contact:** Deltagab on Root
 
 ### Data we handle
 
@@ -27,8 +27,8 @@ Contact the operator above to request access, correction or deletion of app data
 
 ## Français
 
-**Responsable :** DeltaGab  
-**Contact confidentialité :** [AJOUTER UNE ADRESSE E-MAIL OU UN PROFIL ROOT JOIGNABLE AVANT PUBLICATION]
+**Responsable :** Deltagab  
+**Contact confidentialité :** Deltagab sur Root
 
 ### Données traitées
 
@@ -51,7 +51,7 @@ Contactez le responsable indiqué ci-dessus pour demander l’accès, la rectifi
 ## Español
 
 **Responsable:** DeltaGab  
-**Contacto de privacidad:** [AÑADIR UN CORREO O PERFIL DE ROOT DE CONTACTO ANTES DE PUBLICAR]
+**Contacto de privacidad:** Deltagab en Root
 
 ### Datos tratados
 

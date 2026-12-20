@@ -1,0 +1,8 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.env
+server/.env
+*.sqlite3
+root-manifest.json
+rootapp.pkg

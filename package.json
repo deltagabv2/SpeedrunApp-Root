@@ -1,0 +1,35 @@
+{
+  "name": "@speedrunapp/app",
+  "description": "speedrunapp",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@rootsdk/client-app": "*",
+    "@rootsdk/server-app": "*",
+    "@speedrunapp/gen-client": "file:./networking/gen/client",
+    "@speedrunapp/gen-server": "file:./networking/gen/server",
+    "@speedrunapp/gen-shared": "file:./networking/gen/shared"
+  },
+  "devDependencies": {
+    "@rootsdk/dev-tools": "^0.21.3",
+    "@types/node": "^22.10.2",
+    "typescript": "^5.8.2"
+  },
+  "scripts": {
+    "build": "npm run build --prefix networking && npm run build --prefix networking/gen/shared && npm run build --prefix networking/gen/server && npm run build --prefix networking/gen/client && npm run build --prefix server && npm run build --prefix client",
+    "clean": "node clean.js"
+  },
+  "workspaces": {
+    "packages": [
+      "./networking",
+      "./server",
+      "./client"
+    ]
+  },
+  "allowScripts": {
+    "@rootsdk/dev-tools@0.21.3": true
+  }
+}

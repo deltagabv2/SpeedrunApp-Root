@@ -1,0 +1,400 @@
+
+syntax = "proto3";
+
+import "rootsdk/types.proto";
+
+// ========================
+// CATALOGUE
+// ========================
+
+message Game {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  repeated GameCategory categories = 4;
+  bool approved = 5;
+}
+
+message GameCategory {
+  string id = 1;
+  string gameId = 2;
+  string name = 3;
+  string description = 4;
+  bool approved = 5;
+}
+
+message GameListRequest {
+  string search = 1;
+}
+
+message GameListResponse {
+  repeated Game games = 1;
+}
+
+message CategoryListRequest {
+  string gameId = 1;
+  string search = 2;
+}
+
+message CategoryListResponse {
+  repeated GameCategory categories = 1;
+}
+
+message GameCreateRequest {
+  string name = 1;
+  string description = 2;
+}
+message GameCreateResponse { Game game = 1; }
+message CategoryCreateRequest {
+  string gameId = 1;
+  string name = 2;
+  string description = 3;
+}
+message CategoryCreateResponse { GameCategory category = 1; }
+
+service CatalogService {
+  rpc ListGames(GameListRequest) returns (GameListResponse);
+  rpc ListCategories(CategoryListRequest) returns (CategoryListResponse);
+  rpc CreateGame(GameCreateRequest) returns (GameCreateResponse);
+  rpc CreateCategory(CategoryCreateRequest) returns (CategoryCreateResponse);
+}
+
+// ========================
+// TOURNOIS
+// ========================
+
+message Tournament {
+  string id = 1;
+  string title = 2;
+  string game = 3;
+  string category = 4;
+  string startsAt = 5;
+  uint32 entrants = 6;
+  string status = 7;
+
+  // Identifiants du catalogue officiel
+  string gameId = 8;
+  string categoryId = 9;
+  string endsAt = 10;
+  string description = 11;
+  string rules = 12;
+  repeated string authorizedAdminIds = 13;
+}
+
+message TournamentListRequest {}
+
+message TournamentListResponse {
+  repeated Tournament tournaments = 1;
+  bool isAdmin = 2;
+  repeated string joinedTournamentIds = 3;
+}
+
+message TournamentCreateRequest {
+  string title = 1;
+  string game = 2;
+  string category = 3;
+  string startsAt = 4;
+
+  string gameId = 5;
+  string categoryId = 6;
+  string endsAt = 7;
+  string description = 8;
+  string rules = 9;
+}
+
+message TournamentCreateResponse {
+  Tournament tournament = 1;
+}
+
+message TournamentUpdateRequest {
+  string id = 1;
+  string title = 2;
+  string game = 3;
+  string category = 4;
+  string startsAt = 5;
+  string gameId = 6;
+  string categoryId = 7;
+  string endsAt = 8;
+  string description = 9;
+  string rules = 10;
+  repeated string authorizedAdminIds = 11;
+}
+
+message TournamentUpdateResponse {
+  Tournament tournament = 1;
+}
+
+message TournamentDeleteRequest {
+  string id = 1;
+}
+
+message TournamentDeleteResponse {
+  bool deleted = 1;
+}
+
+message TournamentCreatedEvent {
+  Tournament tournament = 1;
+}
+
+// Liste des membres de la communauté (sélecteur de modérateurs, réservé aux admins).
+message MemberInfo {
+  string userId = 1;
+  string username = 2;
+}
+message MemberListRequest {}
+message MemberListResponse { repeated MemberInfo members = 1; }
+
+service TournamentService {
+  rpc ListMembers(MemberListRequest) returns (MemberListResponse);
+  rpc List(TournamentListRequest)
+      returns (TournamentListResponse);
+
+  rpc Create(TournamentCreateRequest)
+      returns (TournamentCreateResponse);
+
+  rpc BroadcastCreated(TournamentCreatedEvent)
+      returns (rootsdk.Void);
+      
+  rpc Update(TournamentUpdateRequest) returns (TournamentUpdateResponse);
+  rpc Delete(TournamentDeleteRequest) returns (TournamentDeleteResponse);
+}
+
+// ========================
+// PROPOSITIONS
+// ========================
+
+enum ProposalStatus {
+  PROPOSAL_STATUS_UNSPECIFIED = 0;
+  PROPOSAL_PENDING = 1;
+  PROPOSAL_APPROVED = 2;
+  PROPOSAL_REJECTED = 3;
+  PROPOSAL_NEEDS_INFO = 4;
+}
+
+message CatalogProposal {
+  string id = 1;
+  string gameName = 2;
+  string categoryName = 3;
+  string description = 4;
+  string authorId = 5;
+  ProposalStatus status = 6;
+  string moderatorComment = 7;
+  string createdAt = 8;
+}
+
+message ProposalCreateRequest {
+  string gameName = 1;
+  string categoryName = 2;
+  string description = 3;
+}
+
+message ProposalCreateResponse {
+  CatalogProposal proposal = 1;
+}
+
+message ProposalListRequest {
+  ProposalStatus status = 1;
+}
+
+message ProposalListResponse {
+  repeated CatalogProposal proposals = 1;
+}
+
+message ProposalCreatedEvent {
+  CatalogProposal proposal = 1;
+}
+
+service ProposalService {
+  rpc Create(ProposalCreateRequest)
+      returns (ProposalCreateResponse);
+
+  rpc List(ProposalListRequest)
+      returns (ProposalListResponse);
+
+  rpc BroadcastCreated(ProposalCreatedEvent)
+      returns (rootsdk.Void);
+}
+
+// ========================
+// RUNS / VALIDATION
+// ========================
+
+message RunSubmission {
+  string id = 1;
+  string tournamentId = 2;
+  string userId = 3;
+  string time = 4;
+  string videoUrl = 5;
+  string status = 6;
+  string submittedAt = 7;
+  string reviewedAt = 8;
+  string reviewerId = 9;
+  string moderatorComment = 10;
+}
+
+message RunSubmitRequest {
+  string tournamentId = 1;
+  string time = 2;
+  string videoUrl = 3;
+  bool joinOnly = 4;
+  string videoUploadToken = 5;
+}
+message RunSubmitResponse {
+  RunSubmission submission = 1;
+  bool joined = 2;
+}
+message RunListRequest { string tournamentId = 1; }
+message RunListResponse { repeated RunSubmission submissions = 1; }
+message RunReviewRequest {
+  string submissionId = 1;
+  bool approved = 2;
+  string moderatorComment = 3;
+}
+message RunReviewResponse { RunSubmission submission = 1; }
+
+// Statistiques réelles calculées à partir des runs (tournoiId vide = tous les tournois).
+message RunStatsRequest { string tournamentId = 1; }
+message RunStatsResponse {
+  uint32 approved = 1;
+  uint32 pending = 2;
+  uint32 rejected = 3;
+  string bestTime = 4;
+  uint32 runners = 5;
+}
+
+// Lien de lecture d'une vidéo (fichier hébergé par Root) ; kind = "youtube" | "video" | "file".
+message VideoPlaybackRequest { string submissionId = 1; }
+message VideoPlaybackResponse {
+  string url = 1;
+  string kind = 2;
+}
+
+// Root bloque les hôtes vidéo pour la page de l'app : le serveur récupère les morceaux pour elle.
+message MediaChunkRequest {
+  string submissionId = 1;
+  string url = 2;
+  uint32 offset = 3;
+  uint32 length = 4;
+}
+message MediaChunkResponse {
+  bytes data = 1;
+  uint32 total = 2;
+  string contentType = 3;
+}
+
+// Données brutes pour les graphiques d'un tournoi (joueurs anonymisés par un numéro).
+message StatRun {
+  string submittedAt = 1;
+  uint32 timeMs = 2;
+  string status = 3;
+  uint32 player = 4;
+}
+message TournamentTimelineRequest { string tournamentId = 1; }
+message TournamentTimelineResponse {
+  repeated StatRun runs = 1;
+  repeated string joinDates = 2;
+  uint32 participants = 3;
+}
+
+service RunService {
+  rpc Timeline(TournamentTimelineRequest) returns (TournamentTimelineResponse);
+  rpc GetVideoPlayback(VideoPlaybackRequest) returns (VideoPlaybackResponse);
+  rpc GetMediaChunk(MediaChunkRequest) returns (MediaChunkResponse);
+  rpc Stats(RunStatsRequest) returns (RunStatsResponse);
+  rpc Submit(RunSubmitRequest) returns (RunSubmitResponse);
+  // Public leaderboard: approved submissions only.
+  rpc ListByTournament(RunListRequest) returns (RunListResponse);
+  // Admin queue: pending submissions only.
+  rpc ListPending(RunListRequest) returns (RunListResponse);
+  rpc Review(RunReviewRequest) returns (RunReviewResponse);
+}
+
+// ---- Notifications (cloche) ----
+// kind : run_submitted | run_approved | run_rejected | tournament_started
+message AppNotification {
+  string id = 1;
+  string kind = 2;
+  string title = 3;
+  string body = 4;
+  string tournamentId = 5;
+  string createdAt = 6;
+  bool read = 7;
+}
+message NotificationListRequest {}
+message NotificationListResponse { repeated AppNotification notifications = 1; }
+message NotificationReadRequest {
+  repeated string ids = 1;
+  bool all = 2;
+}
+message NotificationReadResponse {}
+
+service NotificationService {
+  rpc List(NotificationListRequest) returns (NotificationListResponse);
+  rpc MarkRead(NotificationReadRequest) returns (NotificationReadResponse);
+}
+
+// Espace personnel et réglages par défaut de la communauté.
+message UserPreferences {
+  repeated string categoryIds = 1;
+  bool categoryNotifications = 2;
+}
+message PreferencesRequest {}
+message PreferencesResponse { UserPreferences preferences = 1; }
+message SavePreferencesRequest { UserPreferences preferences = 1; }
+
+message PersonalRun {
+  string id = 1;
+  string time = 2;
+  uint32 timeMs = 3;
+  string status = 4;
+  string submittedAt = 5;
+  string moderatorComment = 6;
+}
+message PersonalTournament {
+  Tournament tournament = 1;
+  repeated PersonalRun runs = 2;
+  uint32 rank = 3;
+  uint32 rankedRunners = 4;
+  string bestTime = 5;
+}
+message PersonalStatsRequest {}
+message PersonalStatsResponse { repeated PersonalTournament tournaments = 1; }
+
+message CommunityDefaults {
+  string rules = 1;
+  string description = 2;
+}
+message DefaultsRequest {}
+message DefaultsResponse { CommunityDefaults defaults = 1; }
+message SaveDefaultsRequest { CommunityDefaults defaults = 1; }
+
+service WorkspaceService {
+  rpc GetPreferences(PreferencesRequest) returns (PreferencesResponse);
+  rpc SavePreferences(SavePreferencesRequest) returns (PreferencesResponse);
+  rpc PersonalStats(PersonalStatsRequest) returns (PersonalStatsResponse);
+  rpc GetDefaults(DefaultsRequest) returns (DefaultsResponse);
+  rpc SaveDefaults(SaveDefaultsRequest) returns (DefaultsResponse);
+}
+
+// Suggestions de catégories envoyées aux administrateurs de la communauté.
+message FeedbackEntry {
+  string id = 1;
+  string kind = 2;
+  string game = 3;
+  string category = 4;
+  string text = 5;
+  uint32 rating = 6;
+  string authorName = 7;
+  string createdAt = 8;
+}
+message FeedbackCreateRequest {
+  string kind = 1;
+  string game = 2;
+  string category = 3;
+  string text = 4;
+  uint32 rating = 5;
+}
+message FeedbackCreateResponse { FeedbackEntry entry = 1; }
+service FeedbackService {
+  rpc Create(FeedbackCreateRequest) returns (FeedbackCreateResponse);
+}

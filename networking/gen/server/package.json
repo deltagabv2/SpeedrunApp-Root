@@ -1,0 +1,13 @@
+{
+  "name": "@speedruncompetition/gen-server",
+  "version": "1.0.1797708663717",
+	"dependencies": {
+		"@speedruncompetition/gen-shared": "file:../shared"
+	},
+  "main": "./dist/cjs/index.js",
+	"type": "commonjs",
+  "typings": "./dist/cjs/index.d.ts",
+	"scripts": { 
+		"build": "tsc"
+	}
+}
